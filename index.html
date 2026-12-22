@@ -690,6 +690,8 @@
         const progressFill = document.getElementById('progressFill');
         let musicOn = false;
         let audioReady = false;
+        let userManuallyPaused = false;
+        let autoStartListenersAttached = false;
 
         audio.addEventListener('loadedmetadata', () => {
             audioReady = true;
@@ -722,7 +724,9 @@
             } else {
                 audio.addEventListener('loadedmetadata', () => {
                     try { audio.currentTime = START_AT; } catch (e) {}
-                    audio.play().catch(e => {});
+                    if (!userManuallyPaused) {
+                        audio.play().catch(e => {});
+                    }
                 }, { once: true });
                 audio.load();
                 return;
@@ -735,9 +739,67 @@
             });
         }
 
+        function removeAutoStartListeners() {
+            if (!autoStartListenersAttached) return;
+            document.removeEventListener('click', handleFirstInteraction, true);
+            document.removeEventListener('touchstart', handleFirstInteraction, true);
+            document.removeEventListener('keydown', handleFirstInteraction, true);
+            autoStartListenersAttached = false;
+        }
+
+        function handleFirstInteraction(e) {
+            removeAutoStartListeners();
+            if (userManuallyPaused) return;
+            // Kullanıcı doğrudan oynat/durdur butonuna tıkladıysa onun kendi dinleyicisi çalışsın
+            if (e && e.target && (e.target === playBtn || playBtn.contains(e.target))) return;
+            if (audio.paused) {
+                startPlayback();
+            }
+        }
+
+        function attachAutoStartListeners() {
+            if (autoStartListenersAttached || userManuallyPaused) return;
+            autoStartListenersAttached = true;
+            document.addEventListener('click', handleFirstInteraction, { once: true, capture: true });
+            document.addEventListener('touchstart', handleFirstInteraction, { once: true, capture: true });
+            document.addEventListener('keydown', handleFirstInteraction, { once: true, capture: true });
+        }
+
+        function tryAutoPlay() {
+            if (userManuallyPaused) return;
+            try { if (audio.currentTime < START_AT) audio.currentTime = START_AT; } catch (e) {}
+            const playPromise = audio.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    removeAutoStartListeners();
+                }).catch(() => {
+                    // Tarayıcı otomatik oynatmayı engelledi: ilk etkileşimde başlat
+                    attachAutoStartListeners();
+                });
+            }
+        }
+
+        // Sayfa yüklendiğinde otomatik başlatmayı dene
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', tryAutoPlay, { once: true });
+        } else {
+            tryAutoPlay();
+        }
+        window.addEventListener('load', () => {
+            if (audio.paused && !userManuallyPaused) {
+                tryAutoPlay();
+            }
+        }, { once: true });
+
         playBtn.addEventListener('click', () => {
-            if (musicOn) audio.pause();
-            else startPlayback();
+            removeAutoStartListeners();
+            if (musicOn) {
+                userManuallyPaused = true;
+                audio.pause();
+            } else {
+                userManuallyPaused = false;
+                startPlayback();
+            }
         });
 
         muteBtn.addEventListener('click', () => {
