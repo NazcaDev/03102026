@@ -253,8 +253,8 @@
 </head>
 <body class="min-h-screen w-full flex items-center justify-center relative p-4 sm:p-6">
 
-    <!-- WAV AUDIO (Baştan başlar ve sürekli döngüdedir) -->
-    <audio id="audioPlayer" preload="auto" loop src="./sarki.wav"></audio>
+    <!-- WAV AUDIO (Baştan başlar, otomatik oynatmayı dener ve sürekli döngüdedir) -->
+    <audio id="audioPlayer" autoplay loop playsinline preload="auto" src="./sarki.wav"></audio>
 
     <!-- Üst İlerleme Çubuğu ve Süre Göstergesi -->
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
@@ -743,6 +743,8 @@
             if (!autoStartListenersAttached) return;
             document.removeEventListener('click', handleFirstInteraction, true);
             document.removeEventListener('touchstart', handleFirstInteraction, true);
+            document.removeEventListener('touchend', handleFirstInteraction, true);
+            document.removeEventListener('pointerdown', handleFirstInteraction, true);
             document.removeEventListener('keydown', handleFirstInteraction, true);
             autoStartListenersAttached = false;
         }
@@ -762,6 +764,8 @@
             autoStartListenersAttached = true;
             document.addEventListener('click', handleFirstInteraction, { once: true, capture: true });
             document.addEventListener('touchstart', handleFirstInteraction, { once: true, capture: true });
+            document.addEventListener('touchend', handleFirstInteraction, { once: true, capture: true });
+            document.addEventListener('pointerdown', handleFirstInteraction, { once: true, capture: true });
             document.addEventListener('keydown', handleFirstInteraction, { once: true, capture: true });
         }
 
