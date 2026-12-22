@@ -249,12 +249,110 @@
             0%, 100% { box-shadow: 0 4px 16px rgba(224, 87, 140, 0.5); }
             50% { box-shadow: 0 4px 30px rgba(224, 87, 140, 0.95); }
         }
+
+        /* =========================================================
+           KARŞILAMA (SPLASH) EKRANI STİLLERİ
+        ========================================================= */
+        .splash {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: radial-gradient(circle at center, rgba(92, 10, 30, 0.96) 0%, rgba(43, 3, 12, 0.97) 60%, rgba(20, 1, 5, 0.98) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 30px;
+            transition: opacity 1s ease, visibility 1s;
+        }
+
+        .splash.gone {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .splash-icon {
+            font-size: clamp(4rem, 16vw, 7rem);
+            margin-bottom: 18px;
+            animation: splashFloat 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 28px rgba(255, 77, 121, 0.7));
+        }
+
+        @keyframes splashFloat {
+            0%, 100% { transform: translateY(0) rotate(-4deg); }
+            50% { transform: translateY(-12px) rotate(4deg); }
+        }
+
+        .splash h1 {
+            margin-bottom: 12px;
+            color: #fff8eb;
+            text-shadow: 0 3px 16px rgba(0, 0, 0, 0.6);
+        }
+
+        .splash p {
+            color: rgba(255, 240, 245, 0.92);
+            font-size: clamp(0.95rem, 3vw, 1.08rem);
+            margin-bottom: 28px;
+            line-height: 1.75;
+            background: rgba(45, 6, 16, 0.55);
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            padding: 14px 22px;
+            border-radius: 16px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            max-width: 360px;
+        }
+
+        .start-btn {
+            padding: clamp(14px, 3.5vw, 18px) clamp(36px, 9vw, 50px);
+            border: 1px solid rgba(255, 215, 0, 0.55);
+            border-radius: 50px;
+            background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+            color: #fff8eb;
+            font-family: inherit;
+            font-size: clamp(1rem, 3vw, 1.15rem);
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(225, 29, 72, 0.55), 0 0 20px rgba(255, 215, 0, 0.2);
+            transition: transform 0.3s cubic-bezier(.34, 1.56, .64, 1), box-shadow 0.3s;
+            letter-spacing: 0.5px;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 14px 40px rgba(225, 29, 72, 0.8), 0 0 28px rgba(255, 215, 0, 0.35);
+        }
+
+        .start-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .splash-note {
+            margin-top: 18px;
+            font-size: 0.78rem;
+            color: rgba(255, 215, 0, 0.7);
+            max-width: 300px;
+            line-height: 1.5;
+        }
     </style>
 </head>
 <body class="min-h-screen w-full flex items-center justify-center relative p-4 sm:p-6">
 
-    <!-- WAV AUDIO (Baştan başlar, otomatik oynatmayı dener ve sürekli döngüdedir) -->
-    <audio id="audioPlayer" autoplay loop playsinline preload="auto" src="./sarki.wav"></audio>
+    <!-- KARŞILAMA (SPLASH) EKRANI -->
+    <div class="splash" id="splash">
+        <div class="splash-icon">❤️</div>
+        <h1 class="font-serif-title text-3xl sm:text-5xl font-bold gold-text">Senin İçin</h1>
+        <p>Birazdan bir şarkı başlayacak.<br>1 Ocak 00:00'a kadar birlikte geri sayalım.</p>
+        <button class="start-btn" id="startBtn" type="button">Başla 🎵</button>
+        <div class="splash-note">🎵 Kulaklığını tak, sesini aç.</div>
+    </div>
+
+    <!-- WAV AUDIO (Baştan başlar ve sürekli döngüdedir) -->
+    <audio id="audioPlayer" preload="auto" loop src="./sarki.wav"></audio>
 
     <!-- Üst İlerleme Çubuğu ve Süre Göstergesi -->
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
@@ -359,9 +457,6 @@
                 Yeni yılın her anı kalbin kadar güzel, gülüşün kadar aydınlık ve birlikte geçireceğimiz en mutlu anılarla dolu olsun. Nice güzel yıllara...
             </p>
 
-            <!-- Tekrar Kutla / Geri Dön Butonları -->
-            <div class="flex flex-wrap items-center justify-center gap-3">
-                <button id="replay-confetti-btn" type="button" class="btn-gold rounded-full px-5 py-2.5 text-xs sm:text-sm font-medium text-yellow-100 flex items-center gap-2 cursor-pointer">
             <!-- Tekrar Kutla Butonu -->
             <div class="flex flex-wrap items-center justify-center gap-3">
                 <button id="replay-confetti-btn" type="button" class="btn-gold rounded-full px-6 py-3 text-xs sm:text-sm font-medium text-yellow-100 flex items-center gap-2 cursor-pointer">
@@ -679,7 +774,7 @@
         };
 
         /* =========================================================
-           6. ŞARKI OYNATMA SİSTEMİ (Baştan Başlar & Sürekli Döngü)
+           6. ŞARKI OYNATMA SİSTEMİ (Örnek Koddaki Yöntem - Baştan & Döngü)
         ========================================================= */
         const START_AT = 0; // Şarkı baştan başlasın
 
@@ -688,10 +783,11 @@
         const muteBtn = document.getElementById('muteBtn');
         const timeDisplay = document.getElementById('timeDisplay');
         const progressFill = document.getElementById('progressFill');
+        const splash = document.getElementById('splash');
+        const startBtn = document.getElementById('startBtn');
         let musicOn = false;
         let audioReady = false;
-        let userManuallyPaused = false;
-        let autoStartListenersAttached = false;
+        let started = false;
 
         audio.addEventListener('loadedmetadata', () => {
             audioReady = true;
@@ -724,9 +820,7 @@
             } else {
                 audio.addEventListener('loadedmetadata', () => {
                     try { audio.currentTime = START_AT; } catch (e) {}
-                    if (!userManuallyPaused) {
-                        audio.play().catch(e => {});
-                    }
+                    audio.play().catch(e => {});
                 }, { once: true });
                 audio.load();
                 return;
@@ -739,71 +833,15 @@
             });
         }
 
-        function removeAutoStartListeners() {
-            if (!autoStartListenersAttached) return;
-            document.removeEventListener('click', handleFirstInteraction, true);
-            document.removeEventListener('touchstart', handleFirstInteraction, true);
-            document.removeEventListener('touchend', handleFirstInteraction, true);
-            document.removeEventListener('pointerdown', handleFirstInteraction, true);
-            document.removeEventListener('keydown', handleFirstInteraction, true);
-            autoStartListenersAttached = false;
-        }
-
-        function handleFirstInteraction(e) {
-            removeAutoStartListeners();
-            if (userManuallyPaused) return;
-            // Kullanıcı doğrudan oynat/durdur butonuna tıkladıysa onun kendi dinleyicisi çalışsın
-            if (e && e.target && (e.target === playBtn || playBtn.contains(e.target))) return;
-            if (audio.paused) {
-                startPlayback();
-            }
-        }
-
-        function attachAutoStartListeners() {
-            if (autoStartListenersAttached || userManuallyPaused) return;
-            autoStartListenersAttached = true;
-            document.addEventListener('click', handleFirstInteraction, { once: true, capture: true });
-            document.addEventListener('touchstart', handleFirstInteraction, { once: true, capture: true });
-            document.addEventListener('touchend', handleFirstInteraction, { once: true, capture: true });
-            document.addEventListener('pointerdown', handleFirstInteraction, { once: true, capture: true });
-            document.addEventListener('keydown', handleFirstInteraction, { once: true, capture: true });
-        }
-
-        function tryAutoPlay() {
-            if (userManuallyPaused) return;
-            try { if (audio.currentTime < START_AT) audio.currentTime = START_AT; } catch (e) {}
-            const playPromise = audio.play();
-            if (playPromise !== undefined) {
-                playPromise.then(() => {
-                    removeAutoStartListeners();
-                }).catch(() => {
-                    // Tarayıcı otomatik oynatmayı engelledi: ilk etkileşimde başlat
-                    attachAutoStartListeners();
-                });
-            }
-        }
-
-        // Sayfa yüklendiğinde otomatik başlatmayı dene
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', tryAutoPlay, { once: true });
-        } else {
-            tryAutoPlay();
-        }
-        window.addEventListener('load', () => {
-            if (audio.paused && !userManuallyPaused) {
-                tryAutoPlay();
-            }
-        }, { once: true });
+        startBtn.addEventListener('click', () => {
+            splash.classList.add('gone');
+            started = true;
+            startPlayback();
+        });
 
         playBtn.addEventListener('click', () => {
-            removeAutoStartListeners();
-            if (musicOn) {
-                userManuallyPaused = true;
-                audio.pause();
-            } else {
-                userManuallyPaused = false;
-                startPlayback();
-            }
+            if (musicOn) audio.pause();
+            else startPlayback();
         });
 
         muteBtn.addEventListener('click', () => {
@@ -817,6 +855,7 @@
         }
 
         setInterval(() => {
+            if (!started) return;
             const cur = audio.currentTime || 0;
             const dur = audio.duration || 0;
             if (dur > 0) {
